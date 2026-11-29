@@ -1,72 +1,116 @@
 <!DOCTYPE html>
 <!-- web2app quiz (income-engine backend/app/web2app.py render(), app "tideline"), restyled in Tideline's look. The engine
-     calls (visit, step, checkout, return) and the redeem_url success page are unchanged. Refresh: curl <engine>/w2a/tideline/page. -->
+     calls (visit, step, lead, checkout, return) and the redeem_url success page stay compatible. Refresh: curl <engine>/w2a/tideline/page. -->
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Do your hard days follow your cycle? A 5-question check | Tideline</title>
 <meta name="description" content="Five quick questions about when your hardest days come and what they do to you, then what a daily note in Tideline would show you. For iPhone.">
 <link rel="canonical" href="https://gettideline.app/quiz/">
+<!-- Paid Web2App quiz/checkout host: intentionally omits apple-itunes-app Smart App Banner so web visitors are never leaked to Apple IAP. -->
 <meta property="og:title" content="Do your hard days follow your cycle?"><meta property="og:description" content="A 5-question check, then what a daily note would show you."><meta property="og:url" content="https://gettideline.app/quiz/"><meta property="og:image" content="https://gettideline.app/icon.png">
-<link rel="icon" href="../icon.png">
+<link rel="icon" href="https://gettideline.app/icon.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://gettideline.app/quiz/","url":"https://gettideline.app/quiz/","name":"Do your hard days follow your cycle? A 5-question check","inLanguage":"en","isPartOf":{"@type":"WebSite","url":"https://gettideline.app/","name":"Tideline"},"about":{"@id":"https://gettideline.app/#app"}},{"@type":"MobileApplication","@id":"https://gettideline.app/#app","name":"Tideline Period & PMDD Tracker","operatingSystem":"iOS","applicationCategory":"HealthApplication","url":"https://apps.apple.com/us/app/id6814561188"}]}</script>
 <style>
-  @font-face { font-family: Bodoni; src: url(../fonts/BodoniModa_400Regular.woff2) format("woff2"), url(../fonts/BodoniModa_400Regular.ttf); font-display: swap; }
-  @font-face { font-family: Jakarta; src: url(../fonts/PlusJakartaSans_400Regular.woff2) format("woff2"), url(../fonts/PlusJakartaSans_400Regular.ttf); font-display: swap; }
-  @font-face { font-family: Jakarta; font-weight: 600; src: url(../fonts/PlusJakartaSans_600SemiBold.woff2) format("woff2"), url(../fonts/PlusJakartaSans_600SemiBold.ttf); font-display: swap; }
-  :root { color-scheme: light; --card: #FDF9F4; --card-line: #F1DDDD; --gold: #C1A77F; --gold-deep: #795D3A; --accent: #B92C6F; --accent-ink: #91355C; --ink: #2B171F; --ink2: #644B51; --ink3: #8F7477; }
+  @font-face { font-family: Bodoni; src: url(https://gettideline.app/fonts/BodoniModa_400Regular.woff2) format("woff2"), url(https://gettideline.app/fonts/BodoniModa_400Regular.ttf); font-display: swap; }
+  @font-face { font-family: Jakarta; src: url(https://gettideline.app/fonts/PlusJakartaSans_400Regular.woff2) format("woff2"), url(https://gettideline.app/fonts/PlusJakartaSans_400Regular.ttf); font-display: swap; }
+  @font-face { font-family: Jakarta; font-weight: 600; src: url(https://gettideline.app/fonts/PlusJakartaSans_600SemiBold.woff2) format("woff2"), url(https://gettideline.app/fonts/PlusJakartaSans_600SemiBold.ttf); font-display: swap; }
+  :root { color-scheme: light; --card: #FDF9F4; --card-line: #F1DDDD; --gold: #C1A77F; --gold-deep: #795D3A; --accent: #B92C6F; --accent-ink: #91355C; --accent-hover: #7D2A4E; --ink: #2B171F; --ink2: #644B51; --ink3: #6D5459; --danger: #A61E3B; }
   * { box-sizing: border-box; }
-  body { margin: 0; min-height: 100vh; font: 17px/1.45 Jakarta, system-ui, sans-serif; color: var(--ink); background: linear-gradient(180deg, #E9AAB4 0%, #F5C9C8 30%, #FBE2D2 64%, #FDF1DE 100%) fixed; }
-  main { max-width: 30rem; margin: 0 auto; padding: max(28px, env(safe-area-inset-top)) 20px 48px; display: grid; gap: 22px; }
-  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); font-weight: 600; letter-spacing: .02em; }
+  ::selection { background: rgba(145, 53, 92, .18); color: var(--ink); }
+  body { margin: 0; min-height: 100dvh; font: 17px/1.5 Jakarta, system-ui, sans-serif; color: var(--ink); background: linear-gradient(180deg, #E9AAB4 0%, #F5C9C8 30%, #FBE2D2 64%, #FDF1DE 100%) fixed; }
+  main { max-width: 30rem; margin: 0 auto; padding: max(28px, env(safe-area-inset-top)) 20px 56px; display: grid; gap: 22px; }
+  .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); font-weight: 600; letter-spacing: .02em; width: fit-content; }
   .brand img { width: 32px; height: 32px; border-radius: 8px; }
   section { display: grid; gap: 14px; }
   [hidden] { display: none !important; }
   #pw-line { display: none; } /* the share card line; the read above is the result */
-  .eyebrow { font-size: 11px; letter-spacing: .24em; text-transform: uppercase; color: var(--gold-deep); font-weight: 600; }
-  h1 { font: 400 34px/1.1 Bodoni, "Iowan Old Style", Georgia, serif; margin: 0; text-wrap: balance; }
-  p { margin: 0; color: var(--ink2); }
+  h1 { font: 400 34px/1.1 Bodoni, "Iowan Old Style", Georgia, serif; margin: 0; text-wrap: balance; letter-spacing: -.01em; }
+  p { margin: 0; color: var(--ink2); max-width: 62ch; }
   .bar { height: 3px; background: rgba(255,255,255,.55); border-radius: 2px; overflow: hidden; }
-  .bar i { display: block; height: 100%; background: var(--accent-ink); width: 0; transition: width .25s ease; }
+  .bar i { display: block; height: 100%; background: var(--accent-ink); width: 0; transition: width .24s ease-out; }
   .opts { display: grid; gap: 10px; }
-  button, a.btn { appearance: none; border: 1px solid var(--card-line); background: var(--card); color: var(--ink); font: inherit; padding: 16px 18px; border-radius: 18px; text-align: left; width: 100%; cursor: pointer; text-decoration: none; display: block; min-height: 52px; }
-  button:active { transform: scale(.99); }
-  button:focus-visible, a.btn:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
-  .primary, a.btn.primary { background: var(--accent-ink); color: #fff; border-color: var(--accent-ink); text-align: center; font-weight: 600; border-radius: 999px; }
-  .plan { display: flex; justify-content: space-between; }
+  button, a.btn { appearance: none; border: 1px solid var(--card-line); background: var(--card); color: var(--ink); font: inherit; padding: 16px 18px; border-radius: 18px; text-align: left; width: 100%; cursor: pointer; text-decoration: none; display: block; min-height: 52px; transition: background-color .16s ease, border-color .16s ease, transform .12s ease; }
+  button:hover:not(:disabled), a.btn:hover { border-color: rgba(145, 53, 92, .42); }
+  button:active:not(:disabled), a.btn:active { transform: scale(.985); }
+  button:disabled { opacity: .65; cursor: progress; }
+  button:focus-visible, a.btn:focus-visible, input:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+  .primary, a.btn.primary { background: var(--accent-ink); color: #fff; border-color: var(--accent-ink); text-align: center; font-weight: 600; border-radius: 999px; box-shadow: 0 8px 20px rgba(145, 53, 92, .18); }
+  .primary:hover:not(:disabled), a.btn.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+  .ghost { background: transparent; border-color: transparent; text-align: center; color: var(--ink2); font-size: 15px; font-weight: 600; padding: 12px 16px; min-height: 44px; box-shadow: none; }
+  .ghost:hover:not(:disabled) { border-color: transparent; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+  .plan { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
   .plan[aria-pressed="true"] { border-color: var(--accent-ink); box-shadow: inset 0 0 0 1px var(--accent-ink); }
-  .small { font-size: 13px; color: var(--ink3); }
-  .result { background: var(--card); border: 1px solid var(--card-line); border-radius: 24px; padding: 18px; display: grid; gap: 8px; }
+  .small { font-size: 13.5px; line-height: 1.45; color: var(--ink3); }
+  .result { background: var(--card); border: 1px solid var(--card-line); border-radius: 22px; padding: 18px 20px; display: grid; gap: 10px; }
   .result p { color: var(--ink); }
-  label.consent { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; color: var(--ink3); }
-  label.consent input { margin-top: 3px; accent-color: var(--accent-ink); }
-  footer { text-align: center; font-size: 13px; color: var(--ink3); }
-  footer a { color: var(--ink2); }
+  .field-wrap { display: grid; gap: 8px; }
+  .field-label { font-size: 14px; font-weight: 600; color: var(--ink); }
+  input[type="email"] { width: 100%; font: inherit; font-size: 16px; padding: 15px 16px; min-height: 52px; border-radius: 16px; border: 1px solid var(--card-line); background: var(--card); color: var(--ink); caret-color: var(--accent-ink); transition: border-color .16s ease, box-shadow .16s ease; }
+  input[type="email"]::placeholder { color: var(--ink3); opacity: .75; }
+  input[type="email"]:focus { border-color: var(--accent-ink); box-shadow: 0 0 0 3px rgba(145, 53, 92, .12); outline: none; }
+  input[type="email"][aria-invalid="true"] { border-color: var(--danger); }
+  .field-err { font-size: 14px; color: var(--danger); font-weight: 600; margin: 0; }
+  .timeline { background: var(--card); border: 1px solid var(--card-line); border-radius: 22px; padding: 18px 20px; display: grid; gap: 12px; }
+  .tl-head { font-size: 14px; font-weight: 600; color: var(--ink); }
+  .tl-rows { display: grid; gap: 10px; }
+  .tl-row { display: grid; grid-template-columns: 72px 1fr; gap: 12px; align-items: baseline; font-size: 14.5px; line-height: 1.45; }
+  .tl-step { font-weight: 600; color: var(--accent-ink); font-variant-numeric: tabular-nums; }
+  .tl-text { color: var(--ink2); }
+  label.consent { display: flex; gap: 11px; align-items: flex-start; font-size: 13.5px; line-height: 1.45; color: var(--ink2); cursor: pointer; }
+  label.consent input { margin-top: 3px; width: 18px; height: 18px; flex: 0 0 18px; accent-color: var(--accent-ink); cursor: pointer; }
+  .step-note { font-size: 13.5px; color: var(--ink3); font-variant-numeric: tabular-nums; }
+  footer { text-align: center; font-size: 13px; color: var(--ink3); padding-top: 6px; }
+  footer a { color: var(--ink2); text-underline-offset: 3px; }
+  @media (prefers-reduced-motion: reduce) {
+    .bar i, button, a.btn, input[type="email"] { transition: none; }
+  }
 </style>
 </head>
 <body>
 <main id="app">
-  <a class="brand" href="/"><img src="../icon.png" alt="" width="32" height="32">Tideline</a>
+  <a class="brand" href="https://gettideline.app/"><img src="https://gettideline.app/icon.png" alt="Tideline" width="32" height="32">Tideline</a>
   <div class="bar" aria-hidden="true"><i id="bar"></i></div>
   <section id="intro">
-    <span class="eyebrow">5 questions, about a minute</span>
     <h1 id="headline"></h1>
-    <p id="sub">Answer five questions about your hardest days. You get a short read of what you told us and what a daily note would show you. Nothing here is a diagnosis.</p>
-    <label class="consent" style="margin-top:16px"><input type="checkbox" id="consent"> Let us measure which ad brought you here (Meta, TikTok). Optional.</label>
-    <button class="primary" id="start" style="margin-top:16px">Start</button>
+    <p id="sub">Five quick questions about your hardest days, in about a minute. You get a short read of what you told us and what a daily note would show you. Nothing here is a diagnosis.</p>
+    <label class="consent" style="margin-top:12px"><input type="checkbox" id="consent"> Let us measure which ad brought you here (Meta, TikTok). Optional.</label>
+    <button class="primary" id="start" style="margin-top:8px">Start</button>
   </section>
   <section id="quiz" hidden>
+    <p class="step-note" id="q-step"></p>
     <h1 id="q"></h1>
     <div class="opts" id="opts"></div>
   </section>
+  <section id="email-step" hidden>
+    <h1>Where should we send your cycle read?</h1>
+    <p>Optional. Enter your email to get a copy of your read and a link back later. Your quiz answers stay private.</p>
+    <div class="field-wrap">
+      <label class="field-label" for="lead-email">Email address</label>
+      <input type="email" id="lead-email" inputmode="email" autocomplete="email" placeholder="you@example.com" aria-describedby="lead-err">
+      <p class="field-err" id="lead-err" role="alert" hidden></p>
+    </div>
+    <label class="consent"><input type="checkbox" id="lead-consent"> Yes, email me my saved cycle read and occasional Tideline product notes. One-tap unsubscribe any time.</label>
+    <button class="primary" id="lead-save">See my result</button>
+    <button class="ghost" id="lead-skip" type="button">Skip for now</button>
+  </section>
   <section id="paywall" hidden>
-    <span class="eyebrow">Your answers</span>
     <h1 id="pw-title">Your result</h1>
     <div class="result"><p id="pw-read"></p><p class="small" id="pw-line"></p></div>
-    <div class="opts" id="plans">
-      <button class="plan" data-plan="$rc_annual" aria-pressed="true"><span>Yearly</span><span class="small">best value</span></button>
-      <button class="plan" data-plan="$rc_monthly" aria-pressed="false"><span>Monthly</span><span class="small"></span></button>
+    <div class="timeline" id="pw-timeline" hidden>
+      <div class="tl-head">What tracking shows over time</div>
+      <div class="tl-rows" id="pw-tl-rows"></div>
     </div>
+    <div class="opts" id="plans">
+      <button class="plan" data-plan="$rc_annual" aria-pressed="true"><span>Yearly · $49.99/yr</span><span class="small">Best value · save 88%</span></button>
+      <button class="plan" data-plan="$rc_weekly" aria-pressed="false"><span>Weekly · $7.99/wk</span><span class="small">3 days free</span></button>
+    </div>
+    <label class="result" id="bump-wrap" hidden style="cursor:pointer">
+      <span style="display:flex;gap:10px;align-items:flex-start">
+        <input type="checkbox" id="bump" style="margin-top:4px;accent-color:var(--accent-ink)">
+        <span><strong>Add the Doctor Visit Prep Pack (+$19 one-time)</strong><br><span class="small">Printable 2-cycle PMDD appointment checklist, clinician talking points, and partner hard-day guide.</span></span>
+      </span>
+    </label>
     <button class="primary" id="buy">Continue</button>
     <p class="small">Prices, trial and the charge date are shown on the next screen before you pay. Cancel any time.</p>
     <a class="btn" id="store" hidden>Or get the app on the App Store</a>
@@ -78,23 +122,26 @@
     <p class="small" id="desktop" hidden>On a computer? Open this page on the iPhone where the app is installed, or check your email for a fresh link.</p>
     <a class="btn" id="get-app" hidden>Get the app first</a>
   </section>
-  <footer><a href="/">gettideline.app</a> · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a></footer>
+  <footer><a href="https://gettideline.app/">gettideline.app</a> · <a href="https://gettideline.app/privacy.html">Privacy</a> · <a href="https://gettideline.app/terms.html">Terms</a></footer>
 </main>
 <script>
 (function () {
-  var API = "https://income.146-59-68-85.nip.io/w2a/tideline", C = {"app": "tideline", "name": "Tideline", "headline": "Do your hard days follow your cycle?", "quiz": [{"q": "When do your hardest days usually come?", "options": ["The week or two before my period", "During my period", "No pattern I can see", "I am not sure"]}, {"q": "What hits hardest on those days?", "options": ["Irritability or rage", "Anxiety or dread", "Low mood or crying", "Body: cramps, bloating, tiredness"]}, {"q": "How much do they get in the way?", "options": ["A little", "Work or school suffers", "My relationships suffer", "Most things, most months"]}, {"q": "Have you tracked it before?", "options": ["Never", "Tried an app and stopped", "On paper", "Yes, I still do"]}, {"q": "What would help most?", "options": ["Knowing which days are coming", "A record for my doctor", "Something to do on a hard day", "Telling my partner ahead of time"]}], "card": {"name": "Tideline Cycle Card", "line": "My hard days, mapped to my cycle"}, "live": false, "appStoreUrl": "https://apps.apple.com/us/app/id6814561188"};
+  var API = "https://income.146-59-68-85.nip.io/w2a/tideline", C = {"app": "tideline", "name": "Tideline", "headline": "Do your hard days follow your cycle?", "quiz": [{"q": "When do your hardest days usually come?", "options": ["The week or two before my period", "During my period", "No pattern I can see", "I am not sure"]}, {"q": "What hits hardest on those days?", "options": ["Irritability or rage", "Anxiety or dread", "Low mood or crying", "Body: cramps, bloating, tiredness"]}, {"q": "How much do they get in the way?", "options": ["A little", "Work or school suffers", "My relationships suffer", "Most things, most months"]}, {"q": "Have you tracked it before?", "options": ["Never", "Tried an app and stopped", "On paper", "Yes, I still do"]}, {"q": "What would help most?", "options": ["Knowing which days are coming", "A record for my doctor", "Something to do on a hard day", "Telling my partner ahead of time"]}], "card": {"name": "Tideline Cycle Card", "line": "My hard days, mapped to my cycle"}, "timeline": [{"step": "Week 1", "text": "One sentence a day by text or voice without guessing what to track."}, {"step": "Cycle 1", "text": "Your first pattern map showing which days hit hardest around your period."}, {"step": "Cycle 2", "text": "Predictable flare heads-ups and a summary to share with your doctor."}], "live": false, "appStoreUrl": "https://apps.apple.com/us/app/id6814561188"};
+  var EMAIL_RE = /^[^@\s]{1,64}@[^@\s]{1,253}\.[^@\s]{2,}$/;
   var qs = new URLSearchParams(location.search), $ = function (id) { return document.getElementById(id); };
   var store = function (k, v) { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) { return null; } };
   function post(path, body) {
     return fetch(API + path, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(body) })
       .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.message || r.status); return j; }); });
   }
-  function show(id) { ["intro", "quiz", "paywall", "done"].forEach(function (s) { $(s).hidden = s !== id; }); }
+  function show(id) { ["intro", "quiz", "email-step", "paywall", "done"].forEach(function (s) { $(s).hidden = s !== id; }); }
   document.title = document.title || C.name;
   if (C.appStoreUrl) { $("store").href = C.appStoreUrl; $("store").hidden = false; $("get-app").href = C.appStoreUrl; }
-  if (!C.live) {  // no web checkout yet: the answers lead to the App Store, where prices and the trial are shown before paying
-    $("plans").hidden = true; $("store").hidden = true; $("buy").textContent = "Get Tideline on the App Store";
+  if (!C.live) {  // Paddle website approval pending: answers lead to the App Store, where prices and trial are shown before paying
+    $("plans").hidden = true; $("bump-wrap").hidden = true; $("store").hidden = true; $("buy").textContent = "Get Tideline on the App Store";
     $("buy").nextElementSibling.textContent = "Free to download. Prices and any free trial are shown in the app before you pay.";
+  } else {
+    $("bump-wrap").hidden = false;
   }
 
   var redeem = qs.get("redeem_url");
@@ -119,44 +166,135 @@
     "You see no pattern yet. That is common before anything is written down. A one-line note each day for two cycles shows whether your hard days line up with your cycle or not.",
     "You are not sure when they come. A one-line note each day for two cycles answers that, without you having to remember."];
   var first = -1;
-  var slides = C.slides || [], si = 0;
-  var visitor = store("w2a_visitor"), i = 0, quiz = C.quiz || [];
+  var slides = C.slides || [], si = 0, timeline = C.timeline || [];
+  var visitor = store("w2a_visitor"), visitPromise = null, i = 0, quiz = C.quiz || [];
+  var totalSteps = slides.length + quiz.length + 2;
+
+  function renderTimeline() {
+    var box = $("pw-timeline"), rows = $("pw-tl-rows");
+    if (!timeline.length) { box.hidden = true; return; }
+    rows.innerHTML = "";
+    timeline.forEach(function (it) {
+      var row = document.createElement("div"); row.className = "tl-row";
+      var st = document.createElement("span"); st.className = "tl-step"; st.textContent = it.step || "";
+      var tx = document.createElement("span"); tx.className = "tl-text"; tx.textContent = it.text || "";
+      row.appendChild(st); row.appendChild(tx); rows.appendChild(row);
+    });
+    box.hidden = false;
+  }
+
   function begin() {
+    if (visitor) return Promise.resolve(visitor);
+    if (visitPromise) return visitPromise;
     var b = { consent: $("consent").checked, ref: qs.get("ref") || "", url: location.origin + location.pathname,
               fbc: qs.get("fbclid") ? "fb.1." + Date.now() + "." + qs.get("fbclid") : "", ttclid: qs.get("ttclid") || "" };
     if (C.angle) b.angle = C.angle;
     ["source", "medium", "campaign", "content"].forEach(function (k) { b["utm_" + k] = qs.get("utm_" + k) || ""; });
-    return post("/visit", b).then(function (j) { visitor = j.visitor; store("w2a_visitor", visitor); });
+    visitPromise = post("/visit", b).then(function (j) {
+      visitor = j.visitor;
+      store("w2a_visitor", visitor);
+      return visitor;
+    }, function () {
+      visitPromise = null;
+      return null;
+    });
+    return visitPromise;
   }
+
+  function openPaywall() {
+    $("bar").style.width = "100%";
+    $("pw-line").textContent = (C.card && C.card.line) || "";
+    $("pw-read").textContent = READ[first] || READ[3];
+    renderTimeline();
+    show("paywall");
+  }
+
+  function setLeadError(msg) {
+    var err = $("lead-err"), inp = $("lead-email");
+    if (msg) {
+      err.textContent = msg;
+      err.hidden = false;
+      inp.setAttribute("aria-invalid", "true");
+    } else {
+      err.textContent = "";
+      err.hidden = true;
+      inp.removeAttribute("aria-invalid");
+    }
+  }
+
   function showSlide() {
     if (si >= slides.length) return ask();
     var s = slides[si];
     $("headline").textContent = s.title || C.headline || C.name;
     $("sub").textContent = s.body || C.subheadline || "";
     $("start").textContent = s.cta || "Next";
-    $("bar").style.width = Math.round(100 * si / (slides.length + quiz.length + 1)) + "%";
+    $("bar").style.width = Math.round(100 * si / totalSteps) + "%";
   }
   if (slides.length) showSlide();
+
   function ask() {
-    $("bar").style.width = Math.round(100 * (slides.length + i) / (slides.length + quiz.length + 1)) + "%";
     if (i >= quiz.length) {
-      post("/step", { visitor: visitor, step: i, done: true }).catch(function () {});
-      $("pw-line").textContent = (C.card && C.card.line) || "";
-      $("pw-read").textContent = READ[first] || READ[3];
-      return show("paywall");
+      begin().then(function (v) {
+        if (v) post("/step", { visitor: v, step: i, done: true }).catch(function () {});
+      });
+      $("bar").style.width = Math.round(100 * (slides.length + quiz.length + 1) / totalSteps) + "%";
+      setLeadError("");
+      return show("email-step");
     }
-    show("quiz"); $("q").textContent = quiz[i].q; $("opts").innerHTML = "";
+    $("bar").style.width = Math.round(100 * (slides.length + i + 1) / totalSteps) + "%";
+    show("quiz");
+    $("q-step").textContent = "Question " + (i + 1) + " of " + quiz.length;
+    $("q").textContent = quiz[i].q;
+    $("opts").innerHTML = "";
     quiz[i].options.forEach(function (o, n) {
       var b = document.createElement("button"); b.textContent = o;
-      b.onclick = function () { if (i === 0) first = n; i += 1; post("/step", { visitor: visitor, step: i }).catch(function () {}); ask(); };
+      b.onclick = function () {
+        if (i === 0) first = n;
+        i += 1;
+        var stepNum = i;
+        begin().then(function (v) {
+          if (v) post("/step", { visitor: v, step: stepNum }).catch(function () {});
+        });
+        ask();
+      };
       $("opts").appendChild(b);
     });
   }
+
+  $("lead-email").oninput = function () { setLeadError(""); };
+  $("lead-consent").onchange = function () { setLeadError(""); };
+  $("lead-save").onclick = function () {
+    var em = ($("lead-email").value || "").trim();
+    if (!em) { setLeadError(""); openPaywall(); return; }
+    if (!EMAIL_RE.test(em)) {
+      setLeadError("Enter a valid email address, or tap Skip for now below.");
+      $("lead-email").focus();
+      return;
+    }
+    if (!$("lead-consent").checked) {
+      setLeadError("Tick the permission box above so we can email you, or tap Skip for now.");
+      $("lead-consent").focus();
+      return;
+    }
+    setLeadError("");
+    var btn = $("lead-save");
+    btn.disabled = true;
+    begin().then(function (v) {
+      if (!v) return;
+      return post("/lead", { visitor: v, email: em, promo_consent: true });
+    }).catch(function () {}).then(function () {
+      btn.disabled = false;
+      openPaywall();
+    });
+  };
+  $("lead-skip").onclick = function () { setLeadError(""); openPaywall(); };
+
   $("start").onclick = function () {
-    var ready = visitor ? Promise.resolve() : begin();
+    var ready = begin();
     if (slides.length && si + 1 < slides.length) { si += 1; ready.then(showSlide, showSlide); return; }
     ready.then(ask, ask);
   };
+
   var plan = "$rc_annual";
   Array.prototype.forEach.call(document.querySelectorAll(".plan"), function (b) {
     b.onclick = function () { plan = b.dataset.plan; document.querySelectorAll(".plan").forEach(function (x) { x.setAttribute("aria-pressed", x === b); }); };
@@ -164,7 +302,10 @@
   $("buy").onclick = function () {
     if (!C.live) { if (C.appStoreUrl) location.href = C.appStoreUrl; return; }
     $("buy").disabled = true;
-    post("/checkout", { visitor: visitor, plan: plan }).then(function (j) { location.href = j.url; },
+    var bump = !!($("bump") && $("bump").checked);
+    begin().then(function (v) {
+      return post("/checkout", { visitor: v, plan: plan, bump: bump });
+    }).then(function (j) { location.href = j.url; },
       function () { $("buy").disabled = false; if (C.appStoreUrl) location.href = C.appStoreUrl; });
   };
 })();
