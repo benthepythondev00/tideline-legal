@@ -10,6 +10,8 @@
 <!-- Paid Web2App quiz/checkout host: intentionally omits apple-itunes-app Smart App Banner so web visitors are never leaked to Apple IAP. -->
 <meta property="og:title" content="Do your hard days follow your cycle?"><meta property="og:description" content="A 5-question check, then what a daily note would show you."><meta property="og:url" content="https://gettideline.app/quiz/"><meta property="og:image" content="https://gettideline.app/icon.png">
 <link rel="icon" href="https://gettideline.app/icon.png">
+<!-- Google Tag Manager (Day-0 Ad Attribution: GTM-PQG7BMFT) -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-PQG7BMFT');</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://gettideline.app/quiz/","url":"https://gettideline.app/quiz/","name":"Do your hard days follow your cycle? A 5-question check","inLanguage":"en","isPartOf":{"@type":"WebSite","url":"https://gettideline.app/","name":"Tideline"},"about":{"@id":"https://gettideline.app/#app"}},{"@type":"MobileApplication","@id":"https://gettideline.app/#app","name":"Tideline Period & PMDD Tracker","operatingSystem":"iOS","applicationCategory":"HealthApplication","url":"https://apps.apple.com/us/app/id6814561188"}]}</script>
 <style>
   @font-face { font-family: Bodoni; src: url(https://gettideline.app/fonts/BodoniModa_400Regular.woff2) format("woff2"), url(https://gettideline.app/fonts/BodoniModa_400Regular.ttf); font-display: swap; }
@@ -68,6 +70,7 @@
 </style>
 </head>
 <body>
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-PQG7BMFT" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <main id="app">
   <a class="brand" href="https://gettideline.app/"><img src="https://gettideline.app/icon.png" alt="Tideline" width="32" height="32">Tideline</a>
   <div class="bar" aria-hidden="true"><i id="bar"></i></div>
@@ -101,16 +104,10 @@
       <div class="tl-head">What tracking shows over time</div>
       <div class="tl-rows" id="pw-tl-rows"></div>
     </div>
-    <div class="opts" id="plans">
-      <button class="plan" data-plan="$rc_annual" aria-pressed="true"><span>Yearly · $49.99/yr</span><span class="small">Best value · save 88%</span></button>
-      <button class="plan" data-plan="$rc_weekly" aria-pressed="false"><span>Weekly · $7.99/wk</span><span class="small">3 days free</span></button>
+    <div class="opts" id="plans" data-provider="paddle">
+      <button class="plan" data-plan="$rc_annual" data-price="29.99" aria-pressed="true"><span>Yearly · $29.99/yr</span><span class="small">7 days free · best value</span></button>
+      <button class="plan" data-plan="$rc_weekly" data-price="5.99" aria-pressed="false"><span>Weekly · $5.99/wk</span><span class="small">3 days free</span></button>
     </div>
-    <label class="result" id="bump-wrap" hidden style="cursor:pointer">
-      <span style="display:flex;gap:10px;align-items:flex-start">
-        <input type="checkbox" id="bump" style="margin-top:4px;accent-color:var(--accent-ink)">
-        <span><strong>Add the Doctor Visit Prep Pack (+$19 one-time)</strong><br><span class="small">Printable 2-cycle PMDD appointment checklist, clinician talking points, and partner hard-day guide.</span></span>
-      </span>
-    </label>
     <button class="primary" id="buy">Continue</button>
     <p class="small">Prices, trial and the charge date are shown on the next screen before you pay. Cancel any time.</p>
     <a class="btn" id="store" hidden>Or get the app on the App Store</a>
@@ -138,10 +135,8 @@
   document.title = document.title || C.name;
   if (C.appStoreUrl) { $("store").href = C.appStoreUrl; $("store").hidden = false; $("get-app").href = C.appStoreUrl; }
   if (!C.live) {  // Paddle website approval pending: answers lead to the App Store, where prices and trial are shown before paying
-    $("plans").hidden = true; $("bump-wrap").hidden = true; $("store").hidden = true; $("buy").textContent = "Get Tideline on the App Store";
+    $("plans").hidden = true; $("store").hidden = true; $("buy").textContent = "Get Tideline on the App Store";
     $("buy").nextElementSibling.textContent = "Free to download. Prices and any free trial are shown in the app before you pay.";
-  } else {
-    $("bump-wrap").hidden = false;
   }
 
   var redeem = qs.get("redeem_url");
@@ -183,13 +178,26 @@
     box.hidden = false;
   }
 
+  var ATTR_KEYS = ["gclid", "wbraid", "gbraid", "utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content"];
+  var attr = (function () {
+    var saved = {};
+    try { saved = JSON.parse(store("w2a_attr") || "{}") || {}; } catch (e) { saved = {}; }
+    ATTR_KEYS.forEach(function (k) {
+      var v = (qs.get(k) || "").trim();
+      if (v) saved[k] = v;
+    });
+    try { store("w2a_attr", JSON.stringify(saved)); } catch (e) {}
+    return saved;
+  })();
+
   function begin() {
     if (visitor) return Promise.resolve(visitor);
     if (visitPromise) return visitPromise;
     var b = { consent: $("consent").checked, ref: qs.get("ref") || "", url: location.origin + location.pathname,
               fbc: qs.get("fbclid") ? "fb.1." + Date.now() + "." + qs.get("fbclid") : "", ttclid: qs.get("ttclid") || "" };
     if (C.angle) b.angle = C.angle;
-    ["source", "medium", "campaign", "content"].forEach(function (k) { b["utm_" + k] = qs.get("utm_" + k) || ""; });
+    ["source", "medium", "campaign", "content"].forEach(function (k) { b["utm_" + k] = attr["utm_" + k] || ""; });
+    ["gclid", "wbraid", "gbraid", "utm_term"].forEach(function (k) { if (attr[k]) b[k] = attr[k]; });
     visitPromise = post("/visit", b).then(function (j) {
       visitor = j.visitor;
       store("w2a_visitor", visitor);
@@ -302,9 +310,11 @@
   $("buy").onclick = function () {
     if (!C.live) { if (C.appStoreUrl) location.href = C.appStoreUrl; return; }
     $("buy").disabled = true;
-    var bump = !!($("bump") && $("bump").checked);
+    var payload = { visitor: null, plan: plan };
+    ATTR_KEYS.forEach(function (k) { if (attr[k]) payload[k] = attr[k]; });
     begin().then(function (v) {
-      return post("/checkout", { visitor: v, plan: plan, bump: bump });
+      payload.visitor = v;
+      return post("/checkout", payload);
     }).then(function (j) { location.href = j.url; },
       function () { $("buy").disabled = false; if (C.appStoreUrl) location.href = C.appStoreUrl; });
   };
