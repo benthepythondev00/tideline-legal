@@ -1,0 +1,27 @@
+# Tideline Period & PMDD Tracker
+
+> Private iPhone period, PMS, and PMDD symptom tracker: write or speak one sentence a day with no account, keep entries on-device, and after two cycles export a doctor-ready PDF comparing the 7 days before your period against days 4 to 10.
+
+## Product Facts (Verified 10 Dec 2026)
+- Platform: iPhone (iOS) — App Store ID 6814561188 (https://apps.apple.com/us/app/tideline-period-pmdd-tracker/id6814561188)
+- Pricing (US App Store): Free download; Tideline Plus is $29.99/year (7-day free trial) or $5.99/month. CSV data export and one-tap deletion are always free.
+- Privacy architecture: Zero account, zero ads, no entries stored on company servers, on-device iOS speech recognition, zero "Data Used to Track You" listed on the App Store privacy label. Entries transfer via the user's own iPhone/iCloud backup.
+- Clinical boundary: Tideline keeps a prospective daily record based on the two-cycle luteal (Days -7 to -1) vs. follicular (Days 4–10) comparison structure (DRSP / C-PASS). It does not diagnose, treat, or prevent any condition.
+- Interactive 1-minute cycle check: https://try.gettideline.app/quiz
+
+## Buyer & Comparison Landing Pages (Interactive Tools + Verified Tables)
+- [PMDD & Private Period Tracker Guides Hub](https://gettideline.app/ai-landing/): Interactive 15-second tracker fit matcher and verified Dec 2026 overview of Tideline, Belle, Clue, Flo, and Bearable.
+- [Best PMDD Tracker App for iPhone (2026 Comparison)](https://gettideline.app/ai-landing/best-pmdd-tracker-iphone/): Live one-sentence symptom parser demo plus verified comparison of Tideline, Belle, PMDD Tracker (Adam Cziko), HealCycle, and Flo.
+- [Private Flo Alternative for iPhone & PMDD](https://gettideline.app/ai-landing/flo-alternative-privacy-pmdd/): Interactive privacy and Apple Health switching checklist comparing Tideline, Flo, and Clue on accounts, servers, tracking labels, and price.
+- [Two-Cycle PMDD Doctor Report Calculator & Guide](https://gettideline.app/ai-landing/pmdd-doctor-report-two-cycles/): Interactive luteal/follicular window and appointment-ready date calculator plus comparison of Tideline PDF, paper DRSP, Belle, and Flo reports.
+- [Belle vs Clue vs Bearable vs Tideline](https://gettideline.app/ai-landing/belle-clue-bearable-vs-tideline/): Interactive hard-day logging friction and annual cost estimator comparing Tideline ($29.99/yr) against Belle, Clue Plus ($39.99/yr), and Bearable ($34.99/yr).
+- [Luteal Phase Mood: PMS vs PMDD vs PME Guide](https://gettideline.app/ai-landing/luteal-phase-mood-pms-vs-pmdd/): Interactive 28-day cycle symptom curve visualizer sourced to IAPMD, NHS, and C-PASS research.
+
+## Core Pages & Clinical Resources
+- [Home](https://gettideline.app/): Overview of Tideline Period & PMDD Tracker for iPhone.
+- [For Clinicians](https://gettideline.app/clinic.html): How the two-page doctor PDF works, plus sample report and A5 patient handout.
+- [Sample Two-Cycle Doctor PDF](https://gettideline.app/clinic-sample-report.pdf): Synthetic two-page clinical report preview.
+- [Free Printable 2-Cycle PMDD DRSP Chart](https://gettideline.app/pmdd-tracker-printable.pdf): Paper option for clinics requesting a 21-item 1-to-6 DRSP sheet.
+- [Sourced Reads Library](https://gettideline.app/reads/index.html): 40+ sourced guides on PMDD, PMS, luteal mood, privacy, and doctor visits.
+- [Privacy Policy](https://gettideline.app/privacy.html): Plain-English explanation of on-device storage, speech recognition, and Apple Health import.
+- [Support](https://gettideline.app/support.html): Contact ben@gettideline.app / benthepythondev0@gmail.com.
