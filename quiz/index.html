@@ -452,6 +452,93 @@
 
   .field-wrap { display: grid; gap: 8px; }
   .field-label { font-size: 14px; font-weight: 600; color: var(--ink); }
+  .lead-preview {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 14px 16px;
+    display: grid;
+    gap: 10px;
+  }
+  .lead-preview-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .lead-preview-tag {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--accent-ink);
+    white-space: nowrap;
+  }
+  .rhythm-bars.is-compact {
+    height: 36px;
+    padding: 4px 6px;
+    gap: 2px;
+  }
+  .pw-summary-strip {
+    display: grid;
+    gap: 8px;
+    padding-top: 4px;
+    border-top: 1px solid var(--line);
+  }
+  .pw-meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink3);
+  }
+  .late-lead {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 16px 18px;
+    display: grid;
+    gap: 10px;
+  }
+  .late-lead-title {
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .late-lead-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+    align-items: stretch;
+  }
+  .late-lead-row button {
+    width: auto;
+    min-height: 48px;
+    padding: 10px 18px;
+    border-radius: 12px;
+    background: var(--ink);
+    color: #fff;
+    border-color: var(--ink);
+    font-weight: 600;
+    font-size: 14.5px;
+    text-align: center;
+  }
+  .late-lead-row button:hover:not(:disabled) {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .late-lead-ok {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--fertile);
+  }
+  @media (max-width: 480px) {
+    .late-lead-row { grid-template-columns: 1fr; }
+  }
   input[type="email"] {
     width: 100%;
     font: inherit;
@@ -634,31 +721,58 @@
 
     <section id="email-step" hidden>
       <h1>Where should we send your cycle read?</h1>
-      <p>Optional. Enter your email to keep a copy of your cycle read and a link back later. Your answers stay private.</p>
+      <p>Save a copy of your cycle read and a private link back before your next appointment. Never shared or sold.</p>
+      <div class="lead-preview" id="lead-preview" data-ui="cycle-preview">
+        <div class="lead-preview-head">
+          <span id="lead-preview-title">Your cycle read is ready</span>
+          <span class="lead-preview-tag" id="lead-preview-tag">5 of 5 answered</span>
+        </div>
+        <div class="rhythm-bars is-compact" id="lead-rhythm-bars" aria-hidden="true"></div>
+      </div>
       <div class="field-wrap">
         <label class="field-label" for="lead-email">Email address</label>
         <input type="email" id="lead-email" inputmode="email" autocomplete="email" placeholder="you@example.com" aria-describedby="lead-err">
         <p class="field-err" id="lead-err" role="alert" hidden></p>
       </div>
       <label class="consent"><input type="checkbox" id="lead-consent"> Yes, email me my saved cycle read and occasional Tideline product notes. One-tap unsubscribe any time.</label>
-      <button class="primary" id="lead-save" type="button">See my cycle read</button>
+      <button class="primary" id="lead-save" type="button">Send and see my cycle read</button>
       <button class="ghost" id="lead-skip" type="button">Skip for now</button>
     </section>
 
     <section id="paywall" hidden>
       <h1 id="pw-title">Your cycle read</h1>
-      <div class="result"><p id="pw-read"></p><p class="small" id="pw-line"></p></div>
+      <div class="result" data-ui="cycle-read">
+        <p id="pw-read"></p>
+        <p class="small" id="pw-line"></p>
+        <div class="pw-summary-strip">
+          <div class="pw-meta">
+            <span id="pw-timing-label">Cycle timing</span>
+            <span id="pw-focus-label">Symptom focus</span>
+          </div>
+          <div class="rhythm-bars is-compact" id="pw-rhythm-bars" aria-hidden="true"></div>
+        </div>
+      </div>
       <div class="timeline" id="pw-timeline" hidden>
         <div class="tl-head">What tracking shows over time</div>
         <div class="tl-rows" id="pw-tl-rows"></div>
       </div>
       <div class="opts" id="plans" data-provider="paddle">
         <button type="button" class="plan" data-plan="$rc_annual" data-price="29.99" aria-pressed="true"><span>Yearly · $29.99/yr</span><span class="small">7 days free · best value</span></button>
-        <button type="button" class="plan" data-plan="$rc_weekly" data-price="5.99" aria-pressed="false"><span>Weekly · $5.99/wk</span><span class="small">3 days free</span></button>
+        <button type="button" class="plan" data-plan="$rc_monthly" data-price="5.99" aria-pressed="false"><span>Monthly · $5.99/mo</span><span class="small">Cancel any time</span></button>
       </div>
       <button class="primary" id="buy" type="button">Continue</button>
       <p class="small">Prices, trial and the charge date are shown on the next screen before you pay. Cancel any time.</p>
       <a class="btn" id="store" hidden>Or get the app on the App Store</a>
+      <div class="late-lead" id="late-lead" hidden>
+        <div class="late-lead-title">Want a copy of this cycle read in your inbox?</div>
+        <div class="late-lead-row">
+          <input type="email" id="late-email" inputmode="email" autocomplete="email" placeholder="you@example.com" aria-label="Email address for your cycle read">
+          <button type="button" id="late-save">Send copy</button>
+        </div>
+        <label class="consent"><input type="checkbox" id="late-consent"> Yes, email me my saved cycle read and occasional Tideline product notes. One-tap unsubscribe any time.</label>
+        <p class="field-err" id="late-err" role="alert" hidden></p>
+        <p class="late-lead-ok" id="late-ok" role="status" hidden></p>
+      </div>
     </section>
 
     <section id="done" hidden>
@@ -674,7 +788,7 @@
 </div>
 <script>
 (function () {
-  var API = "https://income.146-59-68-85.nip.io/w2a/tideline", C = {"app": "tideline", "name": "Tideline", "headline": "Do your hard days follow your cycle?", "quiz": [{"q": "When do your hardest days usually come?", "options": ["The week or two before my period", "During my period", "No pattern I can see", "I am not sure"]}, {"q": "What hits hardest on those days?", "options": ["Irritability or rage", "Anxiety or dread", "Low mood or crying", "Body: cramps, bloating, tiredness"]}, {"q": "How much do they get in the way?", "options": ["A little", "Work or school suffers", "My relationships suffer", "Most things, most months"]}, {"q": "Have you tracked it before?", "options": ["Never", "Tried an app and stopped", "On paper", "Yes, I still do"]}, {"q": "What would help most?", "options": ["Knowing which days are coming", "A record for my doctor", "Something to do on a hard day", "Telling my partner ahead of time"]}], "card": {"name": "Tideline Cycle Card", "line": "My hard days, mapped to my cycle"}, "timeline": [{"step": "Today", "text": "Your Day-0 Luteal Pattern Summary + 20-second daily symptom check-ins without guessing what to track."}, {"step": "Cycle 1", "text": "Your first pattern map showing which days hit hardest around your period."}, {"step": "Cycle 2", "text": "Predictable flare heads-ups and a summary to share with your doctor."}], "live": false, "appStoreUrl": "https://apps.apple.com/us/app/id6814561188"};
+  var API = (location.hostname === "try.gettideline.app") ? "/w2a/tideline" : "https://income.146-59-68-85.nip.io/w2a/tideline", C = {"app": "tideline", "name": "Tideline", "headline": "Do your hard days follow your cycle?", "quiz": [{"q": "When do your hardest days usually come?", "options": ["The week or two before my period", "During my period", "No pattern I can see", "I am not sure"]}, {"q": "What hits hardest on those days?", "options": ["Irritability or rage", "Anxiety or dread", "Low mood or crying", "Body: cramps, bloating, tiredness"]}, {"q": "How much do they get in the way?", "options": ["A little", "Work or school suffers", "My relationships suffer", "Most things, most months"]}, {"q": "Have you tracked it before?", "options": ["Never", "Tried an app and stopped", "On paper", "Yes, I still do"]}, {"q": "What would help most?", "options": ["Knowing which days are coming", "A record for my doctor", "Something to do on a hard day", "Telling my partner ahead of time"]}], "card": {"name": "Tideline Cycle Card", "line": "My hard days, mapped to my cycle"}, "timeline": [{"step": "Today", "text": "Your Day-0 Luteal Pattern Summary + 20-second daily symptom check-ins without guessing what to track."}, {"step": "Cycle 1", "text": "Your first pattern map showing which days hit hardest around your period."}, {"step": "Cycle 2", "text": "Predictable flare heads-ups and a summary to share with your doctor."}], "live": false, "appStoreUrl": "https://apps.apple.com/us/app/id6814561188"};
   var EMAIL_RE = /^[^@\s]{1,64}@[^@\s]{1,253}\.[^@\s]{2,}$/;
   var qs = new URLSearchParams(location.search), $ = function (id) { return document.getElementById(id); };
   var memStore = {};
@@ -706,7 +820,7 @@
   if (C.appStoreUrl) { $("store").href = C.appStoreUrl; $("store").hidden = !!C.live; $("get-app").href = C.appStoreUrl; }
   if (!C.live) {  // Paddle dashboard checkout config pending (422 code 8101): route cleanly to App Store with 7-day trial
     $("plans").hidden = true; $("store").hidden = true; $("buy").textContent = "Get Tideline on the App Store";
-    $("buy").nextElementSibling.textContent = "Free to download on iPhone. Yearly ($29.99/yr, 7 days free) or weekly ($5.99/wk, 3 days free) shown in the app before you pay.";
+    $("buy").nextElementSibling.textContent = "Free to download on iPhone. Yearly ($29.99/yr, 7 days free) or monthly ($5.99/mo) shown in the app before you pay.";
   }
 
   var redeem = qs.get("redeem_url");
@@ -748,11 +862,11 @@
     3: { label: "2-cycle pattern map", bars: [32,28,22,18,16,16,18,18,20,18,20,22,20,24,26,30,38,48,58,68,78,84,88,82,74,62,50,38], lutealFrom: 18, periodTo: 4 }
   };
 
-  function renderRhythm(profileIdx) {
-    var box = $("rhythm-bars");
+  var SYM_SHORT = ["Irritability & rage", "Anxiety & dread", "Low mood & crying", "Cramps, bloating & fatigue"];
+
+  function renderBarsInto(box, profileIdx) {
     if (!box) return;
     var prof = RHYTHM_PROFILES[profileIdx] || RHYTHM_PROFILES[0];
-    $("rhythm-phase-label").textContent = prof.label;
     if (!box.children.length) {
       for (var d = 0; d < 28; d += 1) {
         box.appendChild(document.createElement("span"));
@@ -764,6 +878,11 @@
       bar.className = k < prof.periodTo ? "is-period" : (k >= prof.lutealFrom ? "is-luteal" : "is-calm");
     }
   }
+  function renderRhythm(profileIdx) {
+    var prof = RHYTHM_PROFILES[profileIdx] || RHYTHM_PROFILES[0];
+    if ($("rhythm-phase-label")) $("rhythm-phase-label").textContent = prof.label;
+    renderBarsInto($("rhythm-bars"), profileIdx);
+  }
   function highlightSymptom(symIdx) {
     var items = document.querySelectorAll(".cmp-item");
     Array.prototype.forEach.call(items, function (el) {
@@ -773,7 +892,7 @@
   renderRhythm(0);
 
   var answers = [];
-  var first = -1, second = -1, stepBusy = false;
+  var first = -1, second = -1, stepBusy = false, leadSaved = false;
   var timeline = C.timeline || [];
   var visitor = store("w2a_visitor"), visitPromise = null, i = 0, quiz = C.quiz || [];
   var totalSteps = quiz.length + 2;
@@ -834,11 +953,34 @@
     var baseRead = READ[first] || READ[3];
     var symTail = (second >= 0 && SYM_TAIL[second]) ? SYM_TAIL[second] : "";
     $("pw-read").textContent = baseRead + symTail;
+    var profIdx = first >= 0 ? first : 0;
+    var prof = RHYTHM_PROFILES[profIdx] || RHYTHM_PROFILES[0];
+    $("pw-timing-label").textContent = prof.label;
+    $("pw-focus-label").textContent = (second >= 0 && SYM_SHORT[second]) ? SYM_SHORT[second] : "Daily mood & cycle notes";
+    renderBarsInto($("pw-rhythm-bars"), profIdx);
+    $("late-lead").hidden = !!leadSaved;
     renderTimeline();
     show("paywall");
     var evMeta = { live: !!C.live, source: attr.utm_source || "autopost", gclid: attr.gclid || "" };
     track("w2a_paywall_view", evMeta);
     track("pricing_view", evMeta);
+  }
+
+  function submitLead(email, promoConsent) {
+    var payload = { email: email, promo_consent: !!promoConsent, url: location.origin + location.pathname };
+    ATTR_KEYS.forEach(function (k) { if (attr[k]) payload[k] = attr[k]; });
+    return begin().then(function (v) {
+      if (v) payload.visitor = v;
+      return post("/lead", payload);
+    }).then(function (j) {
+      if (j && j.visitor) {
+        visitor = j.visitor;
+        store("w2a_visitor", visitor);
+      }
+      leadSaved = true;
+      track("generate_lead", { source: attr.utm_source || "autopost", gclid: attr.gclid || "" });
+      return j;
+    });
   }
 
   function setLeadError(msg) {
@@ -886,6 +1028,11 @@
       begin().then(function (v) {
         if (v) post("/step", { visitor: v, step: i, done: true }).catch(function () {});
       });
+      var profIdx = first >= 0 ? first : 0;
+      var prof = RHYTHM_PROFILES[profIdx] || RHYTHM_PROFILES[0];
+      var symLbl = (second >= 0 && SYM_SHORT[second]) ? SYM_SHORT[second] : "cycle patterns";
+      $("lead-preview-title").textContent = prof.label + " · " + symLbl;
+      renderBarsInto($("lead-rhythm-bars"), profIdx);
       $("bar").style.width = Math.round(100 * (quiz.length + 1) / totalSteps) + "%";
       setLeadError("");
       return show("email-step");
@@ -951,15 +1098,52 @@
     var btn = $("lead-save");
     btn.disabled = true;
     track("w2a_lead_submit", { source: attr.utm_source || "autopost", gclid: attr.gclid || "" });
-    begin().then(function (v) {
-      if (!v) return;
-      return post("/lead", { visitor: v, email: em, promo_consent: true });
-    }).catch(function () {}).then(function () {
+    submitLead(em, true).catch(function () {}).then(function () {
       btn.disabled = false;
       openPaywall();
     });
   };
   $("lead-skip").onclick = function () { setLeadError(""); openPaywall(); };
+
+  function setLateError(msg) {
+    var err = $("late-err"), inp = $("late-email");
+    if (msg) {
+      err.textContent = msg;
+      err.hidden = false;
+      inp.setAttribute("aria-invalid", "true");
+    } else {
+      err.textContent = "";
+      err.hidden = true;
+      inp.removeAttribute("aria-invalid");
+    }
+  }
+  $("late-email").oninput = function () { setLateError(""); };
+  $("late-consent").onchange = function () { setLateError(""); };
+  $("late-save").onclick = function () {
+    var em = ($("late-email").value || "").trim();
+    if (!EMAIL_RE.test(em)) {
+      setLateError("Enter a valid email address.");
+      $("late-email").focus();
+      return;
+    }
+    if (!$("late-consent").checked) {
+      setLateError("Tick the permission box below so we can email you your cycle read.");
+      $("late-consent").focus();
+      return;
+    }
+    setLateError("");
+    var btn = $("late-save");
+    btn.disabled = true;
+    track("w2a_lead_submit", { source: attr.utm_source || "autopost", location: "paywall", gclid: attr.gclid || "" });
+    submitLead(em, true).then(function () {
+      $("late-ok").textContent = "Saved. Your cycle read copy is queued for your inbox.";
+      $("late-ok").hidden = false;
+      btn.textContent = "Saved";
+    }, function () {
+      btn.disabled = false;
+      setLateError("Could not save right now. Try again in a moment.");
+    });
+  };
 
   var plan = "$rc_annual";
   Array.prototype.forEach.call(document.querySelectorAll(".plan"), function (b) {
