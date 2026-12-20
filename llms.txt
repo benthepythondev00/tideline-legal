@@ -25,3 +25,6 @@
 - [Sourced Reads Library](https://gettideline.app/reads/index.html): 40+ sourced guides on PMDD, PMS, luteal mood, privacy, and doctor visits.
 - [Privacy Policy](https://gettideline.app/privacy.html): Plain-English explanation of on-device storage, speech recognition, and Apple Health import.
 - [Support](https://gettideline.app/support.html): Contact ben@gettideline.app / benthepythondev0@gmail.com.
+
+## Open Source
+- [PMDD daily log JSON Schema and two-cycle summary starter](https://github.com/benthepythondev00/tideline-pmdd-log-schema): JSON Schema, synthetic two-cycle sample data, and a zero-dependency Python validator plus luteal vs follicular summary tool.
