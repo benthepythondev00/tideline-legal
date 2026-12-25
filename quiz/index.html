@@ -299,6 +299,20 @@
     color: var(--ink3);
     padding-top: 2px;
   }
+  label.consent.measure-consent {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 11px 14px;
+    color: var(--ink2);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  label.consent.measure-consent:has(input:checked) {
+    border-color: var(--accent);
+    background: var(--accent-wash);
+    color: var(--ink);
+  }
 
   /* Bespoke Tideline Cycle Pattern Preview artefact (mirrors the real doctor PDF report in 04.jpg) */
   .report-card {
@@ -668,6 +682,10 @@
             <span>Not a diagnosis</span>
             <span>7 days free</span>
           </div>
+          <label class="consent measure-consent" id="measure-consent-wrap">
+            <input type="checkbox" id="measure-consent">
+            <span>Allow first-party campaign measurement (optional). Helps us see which Tideline post brought you here. Separate from email, with no quiz answers or third-party tracking.</span>
+          </label>
         </div>
 
         <aside class="report-aside" aria-label="Example Tideline cycle record">
@@ -790,6 +808,11 @@
 (function () {
   var API = (location.hostname === "try.gettideline.app") ? "/w2a/tideline" : "https://income.146-59-68-85.nip.io/w2a/tideline", C = {"app": "tideline", "name": "Tideline", "headline": "Do your hard days follow your cycle?", "quiz": [{"q": "When do your hardest days usually come?", "options": ["The week or two before my period", "During my period", "No pattern I can see", "I am not sure"]}, {"q": "What hits hardest on those days?", "options": ["Irritability or rage", "Anxiety or dread", "Low mood or crying", "Body: cramps, bloating, tiredness"]}, {"q": "How much do they get in the way?", "options": ["A little", "Work or school suffers", "My relationships suffer", "Most things, most months"]}, {"q": "Have you tracked it before?", "options": ["Never", "Tried an app and stopped", "On paper", "Yes, I still do"]}, {"q": "What would help most?", "options": ["Knowing which days are coming", "A record for my doctor", "Something to do on a hard day", "Telling my partner ahead of time"]}], "card": {"name": "Tideline Cycle Card", "line": "My hard days, mapped to my cycle"}, "timeline": [{"step": "Today", "text": "Your Day-0 Luteal Pattern Summary + 20-second daily symptom check-ins without guessing what to track."}, {"step": "Cycle 1", "text": "Your first pattern map showing which days hit hardest around your period."}, {"step": "Cycle 2", "text": "Predictable flare heads-ups and a summary to share with your doctor."}], "live": false, "appStoreUrl": "https://apps.apple.com/us/app/id6814561188"};
   var EMAIL_RE = /^[^@\s]{1,64}@[^@\s]{1,253}\.[^@\s]{2,}$/;
+  var ELIGIBLE_STORE_URL = "https://apps.apple.com/us/app/id6814561188";
+  var APPLE_PT = "129315704";
+  var APPLE_MT = "8";
+  var TOKEN_RE = /^td[0-9a-f]{24}$/;
+  var APPLE_QS_RE = /^pt=129315704&ct=td[0-9a-f]{24}&mt=8$/;
   var qs = new URLSearchParams(location.search), $ = function (id) { return document.getElementById(id); };
   var memStore = {};
   var store = function (k, v) {
@@ -802,6 +825,44 @@
       memStore[k] = v;
     }
   };
+  var unstore = function (k) {
+    delete memStore[k];
+    try { sessionStorage.removeItem(k); } catch (e) {}
+  };
+  function clearStaleSession() {
+    unstore("w2a_visitor");
+    unstore("w2a_attr");
+    Object.keys(memStore).forEach(function (k) {
+      if (k.indexOf("w2a_apple_") === 0) delete memStore[k];
+    });
+    try {
+      var stale = [];
+      for (var idx = 0; idx < sessionStorage.length; idx += 1) {
+        var key = sessionStorage.key(idx);
+        if (key && key.indexOf("w2a_apple_") === 0) stale.push(key);
+      }
+      stale.forEach(function (key) { sessionStorage.removeItem(key); });
+    } catch (e) {}
+  }
+  function storeDestination(rawUrl, campaignQs) {
+    if (!rawUrl) return "";
+    if (rawUrl === ELIGIBLE_STORE_URL && campaignQs && APPLE_QS_RE.test(campaignQs)) {
+      return rawUrl + "?" + campaignQs;
+    }
+    return rawUrl;
+  }
+  function parseAppleCampaign(obj, expectedToken) {
+    if (!expectedToken || !TOKEN_RE.test(expectedToken)) return null;
+    if (!obj || typeof obj !== "object") return null;
+    if (obj.pt !== APPLE_PT || obj.ct !== expectedToken || obj.mt !== APPLE_MT) return null;
+    return "pt=" + APPLE_PT + "&ct=" + expectedToken + "&mt=" + APPLE_MT;
+  }
+  function singleParam(name) {
+    var vals = qs.getAll(name);
+    if (vals.length === 0) return { ok: true, present: false, val: "" };
+    if (vals.length > 1) return { ok: false, present: true, val: "" };
+    return { ok: true, present: true, val: (vals[0] || "").trim() };
+  }
   function track(ev, extra) {
     try { window.dataLayer = window.dataLayer || []; window.dataLayer.push(Object.assign({ event: ev }, extra || {})); } catch (e) {}
   }
@@ -829,9 +890,14 @@
     if (/^[a-z][a-z0-9+.-]*:\/\/redeem_web_purchase\?/i.test(redeem)) $("redeem").href = redeem;
     var iphone = /iPhone|iPad/.test(navigator.userAgent), back = store("w2a_visitor");
     if (back && qs.get("app_user_id")) post("/return", { visitor: back, app_user_id: qs.get("app_user_id") }).catch(function () {});
+    var savedApple = back ? store("w2a_apple_" + back) : null;
+    if (C.appStoreUrl) $("get-app").href = storeDestination(C.appStoreUrl, savedApple);
     $("desktop").hidden = iphone; $("get-app").hidden = !C.appStoreUrl;
     return;
   }
+
+  // Fresh quiz entry: never reuse stale visitor, attribution fields, or Apple campaign state.
+  clearStaleSession();
 
   $("headline").textContent = C.headline || C.name;
   if (C.subheadline) { $("sub").textContent = C.subheadline; }
@@ -894,7 +960,7 @@
   var answers = [];
   var first = -1, second = -1, stepBusy = false, leadSaved = false;
   var timeline = C.timeline || [];
-  var visitor = store("w2a_visitor"), visitPromise = null, i = 0, quiz = C.quiz || [];
+  var visitor = null, visitPromise = null, visitConsent = null, activeAppleCampaign = null, i = 0, quiz = C.quiz || [];
   var totalSteps = quiz.length + 2;
 
   function renderTimeline() {
@@ -911,41 +977,118 @@
   }
 
   var ATTR_KEYS = ["gclid", "wbraid", "gbraid", "utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content"];
+  var CONFLICT_KEYS = ["ref", "gclid", "wbraid", "gbraid", "fbclid", "ttclid"];
+  var pSource = singleParam("utm_source");
+  var pMedium = singleParam("utm_medium");
+  var pCampaign = singleParam("utm_campaign");
+  var pContent = singleParam("utm_content");
+  var pCt = singleParam("ct");
+  var hasConflict = CONFLICT_KEYS.some(function (k) {
+    return qs.getAll(k).some(function (v) { return (v || "").trim().length > 0; });
+  });
+  var autopostCampaignToken = (
+    !hasConflict &&
+    pSource.ok && pSource.val === "autopost" &&
+    pMedium.ok && pMedium.val === "organic" &&
+    pCampaign.ok && TOKEN_RE.test(pCampaign.val) &&
+    pContent.ok && pContent.val === pCampaign.val &&
+    pCt.ok && pCt.val === pCampaign.val
+  ) ? pCampaign.val : null;
+
   var attr = (function () {
-    var saved = {};
-    try { saved = JSON.parse(store("w2a_attr") || "{}") || {}; } catch (e) { saved = {}; }
+    var current = {};
     ATTR_KEYS.forEach(function (k) {
-      var v = (qs.get(k) || "").trim();
-      if (v) saved[k] = v;
+      var p = singleParam(k);
+      if (p.ok && p.val) current[k] = p.val;
     });
-    if (!saved.utm_source) saved.utm_source = "autopost";
-    if (!saved.utm_medium) saved.utm_medium = "organic";
-    try { store("w2a_attr", JSON.stringify(saved)); } catch (e) {}
-    return saved;
+    if (current.utm_source === "autopost" && !autopostCampaignToken) {
+      var invalidCreative =
+        !pSource.ok || !pMedium.ok || !pCampaign.ok || !pContent.ok || !pCt.ok ||
+        pCt.present || pContent.present || TOKEN_RE.test(current.utm_campaign || "") ||
+        /^td/i.test(current.utm_campaign || "");
+      if (invalidCreative) {
+        delete current.utm_campaign;
+        delete current.utm_content;
+      }
+    }
+    return current;
   })();
 
+  function applyStoreLinks() {
+    var dest = storeDestination(C.appStoreUrl, activeAppleCampaign);
+    if (dest) {
+      $("store").href = dest;
+      $("get-app").href = dest;
+    }
+  }
+  applyStoreLinks();
+
+  function isMeasurementConsented() {
+    var cb = $("measure-consent");
+    return !!(cb && cb.checked);
+  }
+
+  $("measure-consent").onchange = function () {
+    if (!isMeasurementConsented()) {
+      activeAppleCampaign = null;
+      if (visitor) unstore("w2a_apple_" + visitor);
+      applyStoreLinks();
+    }
+  };
+
   function begin() {
-    if (visitor) return Promise.resolve(visitor);
-    if (visitPromise) return visitPromise;
-    var b = { consent: false, ref: qs.get("ref") || "", url: location.origin + location.pathname,
-              fbc: qs.get("fbclid") ? "fb.1." + Date.now() + "." + qs.get("fbclid") : "", ttclid: qs.get("ttclid") || "" };
+    var consented = isMeasurementConsented();
+    if (visitor && visitConsent === consented) return Promise.resolve(visitor);
+    if (visitPromise && visitConsent === consented) return visitPromise;
+    if (visitor && visitConsent === true && !consented) {
+      activeAppleCampaign = null;
+      unstore("w2a_apple_" + visitor);
+      applyStoreLinks();
+      visitConsent = false;
+      return Promise.resolve(visitor);
+    }
+    var refParam = singleParam("ref");
+    var fbclidParam = singleParam("fbclid");
+    var ttclidParam = singleParam("ttclid");
+    var b = {
+      consent: consented,
+      ref: refParam.ok ? refParam.val : "",
+      url: location.origin + location.pathname,
+      fbc: (fbclidParam.ok && fbclidParam.val) ? "fb.1." + Date.now() + "." + fbclidParam.val : "",
+      ttclid: ttclidParam.ok ? ttclidParam.val : ""
+    };
     if (C.angle) b.angle = C.angle;
     ["source", "medium", "campaign", "content"].forEach(function (k) { b["utm_" + k] = attr["utm_" + k] || ""; });
     ["gclid", "wbraid", "gbraid", "utm_term"].forEach(function (k) { if (attr[k]) b[k] = attr[k]; });
-    visitPromise = post("/visit", b).then(function (j) {
-      visitor = j.visitor;
-      store("w2a_visitor", visitor);
+    var reqConsent = consented;
+    visitConsent = reqConsent;
+    var p = post("/visit", b).then(function (j) {
+      if (visitPromise !== p) return visitor;
+      visitor = j && j.visitor ? j.visitor : null;
+      if (visitor) store("w2a_visitor", visitor);
+      var parsed = (reqConsent && isMeasurementConsented() && autopostCampaignToken)
+        ? parseAppleCampaign(j && j.appleCampaign, autopostCampaignToken)
+        : null;
+      activeAppleCampaign = parsed;
+      if (visitor && parsed) {
+        store("w2a_apple_" + visitor, parsed);
+      } else if (visitor) {
+        unstore("w2a_apple_" + visitor);
+      }
+      applyStoreLinks();
       return visitor;
     }, function () {
-      visitPromise = null;
+      if (visitPromise === p) {
+        visitPromise = null;
+        visitConsent = null;
+      }
       return null;
     });
-    return visitPromise;
+    visitPromise = p;
+    return p;
   }
 
-  // Record landing visits immediately on page load (non-blocking) so organic & ad arrivals are never missed.
-  begin();
-  track("w2a_landing", { source: attr.utm_source || "autopost", gclid: attr.gclid || "" });
+  track("w2a_landing", { source: attr.utm_source || "", gclid: attr.gclid || "" });
 
   function openPaywall() {
     $("bar").style.width = "100%";
@@ -961,7 +1104,7 @@
     $("late-lead").hidden = !!leadSaved;
     renderTimeline();
     show("paywall");
-    var evMeta = { live: !!C.live, source: attr.utm_source || "autopost", gclid: attr.gclid || "" };
+    var evMeta = { live: !!C.live, source: attr.utm_source || "", gclid: attr.gclid || "" };
     track("w2a_paywall_view", evMeta);
     track("pricing_view", evMeta);
   }
@@ -978,7 +1121,7 @@
         store("w2a_visitor", visitor);
       }
       leadSaved = true;
-      track("generate_lead", { source: attr.utm_source || "autopost", gclid: attr.gclid || "" });
+      track("generate_lead", { source: attr.utm_source || "", gclid: attr.gclid || "" });
       return j;
     });
   }
@@ -1005,13 +1148,13 @@
       first = optIndex;
       renderRhythm(optIndex);
       $("preview-tag").textContent = "Your timing";
-      track("w2a_quiz_start", { source: attr.utm_source || "autopost", answer: optIndex, gclid: attr.gclid || "" });
+      track("w2a_quiz_start", { source: attr.utm_source || "", gclid: attr.gclid || "" });
     } else if (stepIndex === 1) {
       second = optIndex;
       highlightSymptom(optIndex);
     }
     var stepNum = stepIndex + 1;
-    track("w2a_quiz_step", { step: stepNum, source: attr.utm_source || "autopost" });
+    track("w2a_quiz_step", { step: stepNum, source: attr.utm_source || "" });
     begin().then(function (v) {
       if (v) post("/step", { visitor: v, step: stepNum }).catch(function () {});
     });
@@ -1042,6 +1185,7 @@
     $("app").classList.toggle("is-step-mid", !isFirst);
     $("hero-lead").hidden = !isFirst;
     $("reassure-row").hidden = !isFirst;
+    $("measure-consent-wrap").hidden = !isFirst;
     $("q").classList.toggle("is-step", !isFirst);
     $("bar").style.width = Math.round(100 * (i + 1) / totalSteps) + "%";
     $("q-step").textContent = isFirst ? "Question 1 of " + quiz.length + " · 1 min" : "Question " + (i + 1) + " of " + quiz.length;
@@ -1097,7 +1241,7 @@
     setLeadError("");
     var btn = $("lead-save");
     btn.disabled = true;
-    track("w2a_lead_submit", { source: attr.utm_source || "autopost", gclid: attr.gclid || "" });
+    track("w2a_lead_submit", { source: attr.utm_source || "", gclid: attr.gclid || "" });
     submitLead(em, true).catch(function () {}).then(function () {
       btn.disabled = false;
       openPaywall();
@@ -1134,7 +1278,7 @@
     setLateError("");
     var btn = $("late-save");
     btn.disabled = true;
-    track("w2a_lead_submit", { source: attr.utm_source || "autopost", location: "paywall", gclid: attr.gclid || "" });
+    track("w2a_lead_submit", { source: attr.utm_source || "", location: "paywall", gclid: attr.gclid || "" });
     submitLead(em, true).then(function () {
       $("late-ok").textContent = "Saved. Your cycle read copy is queued for your inbox.";
       $("late-ok").hidden = false;
@@ -1150,10 +1294,21 @@
     b.onclick = function () { plan = b.dataset.plan; document.querySelectorAll(".plan").forEach(function (x) { x.setAttribute("aria-pressed", x === b); }); };
   });
   $("buy").onclick = function () {
-    var meta = { plan: plan, live: !!C.live, source: attr.utm_source || "autopost", gclid: attr.gclid || "" };
+    var meta = { plan: plan, live: !!C.live, source: attr.utm_source || "", gclid: attr.gclid || "" };
     track("w2a_checkout_click", meta);
     track("checkout_start", meta);
-    if (!C.live) { if (C.appStoreUrl) location.href = C.appStoreUrl; return; }
+    if (!C.live) {
+      var goStore = function () {
+        var dest = storeDestination(C.appStoreUrl, activeAppleCampaign);
+        if (dest) location.href = dest;
+      };
+      if (visitPromise) {
+        visitPromise.then(goStore, goStore);
+      } else {
+        goStore();
+      }
+      return;
+    }
     $("buy").disabled = true;
     var payload = { visitor: null, plan: plan };
     ATTR_KEYS.forEach(function (k) { if (attr[k]) payload[k] = attr[k]; });
@@ -1161,7 +1316,11 @@
       payload.visitor = v;
       return post("/checkout", payload);
     }).then(function (j) { location.href = j.url; },
-      function () { $("buy").disabled = false; if (C.appStoreUrl) location.href = C.appStoreUrl; });
+      function () {
+        $("buy").disabled = false;
+        var dest = storeDestination(C.appStoreUrl, activeAppleCampaign);
+        if (dest) location.href = dest;
+      });
   };
 })();
 </script>
